@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "LASIK Drop Tracker"
+description = "A mobile-first post-LASIK eye drop medication tracker with configurable schedules, automatic 15-minute separation, taper-aware dose counters, reminders, persistent administration history, recovery calendar, and treatment plan views."
+version = "1.0.0"
+id = "artifacts/lasik-drop-tracker"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23669
+
+[services.development]
+run = "pnpm --filter @workspace/lasik-drop-tracker run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lasik-drop-tracker", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/lasik-drop-tracker/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23669"
+BASE_PATH = "/"
