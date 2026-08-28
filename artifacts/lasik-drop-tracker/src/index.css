@@ -51,6 +51,7 @@
   --app-font-mono: 'DM Mono', monospace;
   --shadow-sm: 0 4px 16px hsl(203 32% 27% / .07);
   --shadow-md: 0 16px 40px hsl(203 32% 27% / .1);
+  --shadow-hero: 0 24px 70px hsl(204 40% 18% / .2);
 }
 
 .dark {
@@ -102,4 +103,38 @@ button:disabled { cursor: not-allowed; opacity: .52; }
 .fade-up-3 { animation: fade-up .5s .16s ease-out both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .ring-progress { transform: rotate(-90deg); transform-origin: center; }
+.timer-digits {
+  font-family: var(--app-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.08em;
+}
+.focus-ring:focus-visible {
+  outline: 3px solid hsl(var(--accent));
+  outline-offset: 3px;
+}
+.field-label {
+  display: block;
+  color: hsl(var(--muted-foreground));
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.field-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 1px solid hsl(var(--input));
+  border-radius: 10px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+}
+.field-input:focus {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / .12);
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

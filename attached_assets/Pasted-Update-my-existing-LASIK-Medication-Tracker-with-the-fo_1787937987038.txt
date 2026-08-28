@@ -1,0 +1,397 @@
+Update my existing LASIK Medication Tracker with the following scheduling changes.
+
+Do NOT remove any existing medication, taper schedule, history, notifications, counters, or the 15-minute eye-drop separation rule.
+
+Daily Medication Order
+
+The daily schedule must follow this structure:
+
+MORNING — TABLETS & SYRUPS FIRST
+
+The morning tablets and syrups must be the first medications of the day, before any eye drops begin.
+
+Morning medications:
+
+- BeCeFot — 1 tablet
+- Danzen — 1 tablet
+- Mucaine Syrup — 2 spoonfuls
+- Perlds — 1 tablet on an empty stomach
+- Unnamed Tablets — current prescribed dose depending on treatment day
+
+Once the morning oral medication routine is completed, the eye-drop schedule can begin.
+
+Do NOT place eye drops before the morning tablets/syrups.
+
+DAYTIME — EYE DROPS
+
+After the morning medication block, begin the eye-drop schedule.
+
+Continue using the existing eye-drop frequencies and tapering schedules:
+
+- Optheez
+- Moxifloxacin
+- Eyebradex
+- Loteprednol
+- Nafamine
+- Nepanac
+
+Every different eye drop must remain at least 15 minutes apart.
+
+The app should distribute all required eye-drop doses throughout my waking hours.
+
+NIGHT — TABLETS & SYRUPS LAST
+
+Schedule the final eye drops of the day before the evening tablets and syrups.
+
+The evening tablets and syrups must be the last medications I take before bed.
+
+Evening medications:
+
+- BeCeFot — 1 tablet
+- Danzen — 1 tablet
+- Mucaine Syrup — 2 spoonfuls
+- Unnamed Tablets — current prescribed dose depending on treatment day
+
+Perlds is morning only and must NOT appear in the evening medication block.
+
+The structure of every day should therefore be:
+
+Wake Up
+
+↓
+💊 Morning Tablets & Syrups
+↓
+👁 First Eye Drop
+↓
+👁 Eye Drops throughout the day
+↓
+👁 Final Eye Drop
+↓
+💊 Evening Tablets & Syrups
+↓
+Bedtime
+
+Morning and Evening Medication Blocks
+
+Instead of spreading the tablets and syrups randomly throughout the day, create two dedicated sections:
+
+🌅 Morning Medicines
+
+Show:
+
+☐ Perlds — 1 tablet — EMPTY STOMACH
+☐ BeCeFot — 1 tablet
+☐ Danzen — 1 tablet
+☐ Mucaine — 2 spoonfuls
+☐ Unnamed Tablets — current prescribed dose
+
+🌙 Night Medicines
+
+Show:
+
+☐ BeCeFot — 1 tablet
+☐ Danzen — 1 tablet
+☐ Mucaine — 2 spoonfuls
+☐ Unnamed Tablets — current prescribed dose
+
+The morning and evening medication blocks should each have individual TAKEN ✓ buttons for every medication.
+
+Do not automatically assume all medicines in a block were taken just because one was marked complete.
+
+Countdown Timer at Top of Dashboard
+
+Add a large permanent countdown timer at the very top of the home screen.
+
+It should always display:
+
+NEXT MEDICATION
+
+Medication name
+Dose
+Scheduled time
+
+Then underneath:
+
+Due in: 00:14:32
+
+The countdown must update live every second.
+
+Example:
+
+NEXT MEDICATION
+
+👁 Eyebradex
+1 eye-drop dose
+
+Due in 00:12:48
+
+When the timer reaches zero, change the display to:
+
+DUE NOW
+
+and send a notification.
+
+If the medication is not marked as taken, change it to:
+
+OVERDUE BY 00:05:21
+
+The overdue timer should continue counting upward until I mark it as taken or snooze/reschedule it.
+
+After a Medication Is Taken
+
+When I press:
+
+TAKEN ✓
+
+immediately calculate the next medication and update the timer.
+
+Example:
+
+Moxifloxacin marked as taken at 09:00.
+
+Dashboard changes to:
+
+NEXT MEDICATION
+
+Eyebradex
+Scheduled: 09:15
+
+Due in 00:15:00
+
+For eye drops, the timer should clearly show the required 15-minute waiting period.
+
+Display:
+
+15-minute eye-drop gap in progress
+
+Do not schedule another different eye drop before that countdown finishes.
+
+Morning Transition
+
+When all morning tablets/syrups are completed, show:
+
+Morning medicines complete ✓
+
+Then display:
+
+Next: First eye drop
+
+with a countdown until the first eye drop.
+
+The first eye drop should only begin after the morning medication routine.
+
+Allow me to configure a small optional delay between finishing my morning tablets/syrups and starting the first eye drop.
+
+Default this to 15 minutes, but make it editable.
+
+Do not imply this delay is medically required; it is simply for scheduling convenience.
+
+Night Transition
+
+When the last eye drop is completed, show:
+
+Eye drops complete for today ✓
+
+Then:
+
+Next: Evening medicines
+
+with the countdown timer.
+
+The evening tablets and syrup should therefore always appear after the final eye drop.
+
+Once all evening medicines are marked complete, display:
+
+ALL MEDICATIONS COMPLETE FOR TODAY ✓
+
+and:
+
+Next medication: Tomorrow morning
+
+Smart Daily Scheduling
+
+When generating the schedule, use:
+
+- Wake-up time
+- Bedtime
+- Current treatment day
+- Required number of eye-drop doses
+- 15-minute separation between different eye drops
+- Morning medication block before eye drops
+- Evening medication block after eye drops
+
+The scheduling algorithm should fit the eye drops between the morning and evening medication blocks while distributing repeated doses reasonably throughout the available time.
+
+For example:
+
+08:00 — Perlds
+08:05 — BeCeFot
+08:10 — Danzen
+08:15 — Mucaine
+08:20 — Unnamed Tablets
+
+08:35 — First eye drop
+
+Then all required eye drops throughout the day with 15-minute separation between different drops.
+
+22:00 — Final eye drop
+
+Then:
+
+22:20 — BeCeFot
+22:25 — Danzen
+22:30 — Mucaine
+22:35 — Unnamed Tablets
+
+These example times are only examples. The app must calculate actual times from my selected wake-up and bedtime.
+
+Oral Medication Frequencies
+
+Keep the following schedules:
+
+BeCeFot
+
+1 tablet in the morning
+1 tablet at night
+Duration: 15 days
+
+Danzen
+
+1 tablet in the morning
+1 tablet at night
+Duration: 10 days
+
+Mucaine Syrup
+
+2 spoonfuls in the morning
+2 spoonfuls at night
+
+Duration remains editable because it has not yet been specified.
+
+Perlds
+
+1 tablet once daily
+Morning only
+Take on an empty stomach
+
+Duration remains editable because it has not yet been specified.
+
+Unnamed Tablets
+
+Days 1–7:
+
+Morning — 3 tablets
+Night — 3 tablets
+
+Days 8–14:
+
+Morning — 2 tablets
+Night — 2 tablets
+
+After Day 14:
+
+Completed.
+
+Automatically switch from 3 tablets to 2 tablets beginning on Day 8.
+
+Dashboard Layout
+
+Design the main mobile dashboard in this order:
+
+1. NEXT MEDICATION TIMER
+
+Large card at the top:
+
+NEXT MEDICATION
+Medication name
+Dose
+Scheduled time
+Countdown timer
+
+2. TODAY'S PROGRESS
+
+Example:
+
+18 / 31 medications completed
+
+Progress bar
+
+3. MORNING MEDICINES
+
+Show whether each morning tablet/syrup has been completed.
+
+4. EYE DROPS
+
+Show today's eye-drop schedule in chronological order.
+
+5. NIGHT MEDICINES
+
+Show evening tablets/syrups.
+
+6. TODAY'S FULL TIMELINE
+
+Combine everything into one chronological timeline.
+
+Example:
+
+✓ 08:00 — Perlds
+✓ 08:05 — BeCeFot
+✓ 08:10 — Danzen
+✓ 08:15 — Mucaine
+✓ 08:20 — Unnamed Tablets
+✓ 08:35 — Moxifloxacin
+✓ 08:50 — Eyebradex
+→ 09:05 — Loteprednol — NEXT
+○ 09:20 — Nafamine
+○ 09:35 — Nepanac
+○ 09:50 — Optheez
+
+Continue through the whole day.
+
+Persistent Timer
+
+The countdown must continue correctly even if:
+
+- I lock my phone
+- I close the browser
+- I refresh the page
+- I reopen the app later
+
+Do not restart the countdown from the beginning.
+
+Calculate it based on the stored scheduled time and the current device time.
+
+Large Recovery-Friendly Interface
+
+Because this is being used immediately after LASIK surgery:
+
+- Make the countdown extremely large.
+- Use large medication names.
+- Use large TAKEN buttons.
+- Minimise small text.
+- Avoid unnecessary screens.
+- Make the next medication obvious within one glance.
+- Keep high contrast.
+- Make the home screen usable with slightly blurred vision.
+
+The most important information on the entire app should always be:
+
+WHAT DO I TAKE NEXT?
+
+and
+
+HOW LONG UNTIL I TAKE IT?
+
+Safety Rule
+
+This application only tracks the medication schedule I enter.
+
+It must not independently determine whether tablets, syrups, or eye drops are medically safe to combine.
+
+It must not invent food instructions or medication interactions.
+
+If an instruction has not been entered, show:
+
+Not specified — follow your prescription or doctor's instructions.
+
+Never recommend doubling a dose after a missed medication.
