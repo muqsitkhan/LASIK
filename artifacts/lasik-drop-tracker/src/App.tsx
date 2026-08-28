@@ -34,7 +34,13 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 
-type TaperStage = { from: number; to: number; times: number };
+type TaperStage = {
+  from: number;
+  to: number;
+  times: number;
+  doseMorning?: string;
+  doseEvening?: string;
+};
 type Medication = {
   id: string;
   name: string;
@@ -244,8 +250,8 @@ const oralSeeds: Medication[] = [
     kind: 'oral',
     duration: 14,
     taper: [
-      { from: 1, to: 7, times: 2 },
-      { from: 8, to: 14, times: 2 },
+      { from: 1, to: 7, times: 2, doseMorning: '3 tablets', doseEvening: '3 tablets' },
+      { from: 8, to: 14, times: 2, doseMorning: '2 tablets', doseEvening: '2 tablets' },
     ],
     morning: true,
     evening: true,
@@ -392,12 +398,7 @@ function useTracker() {
     const oralDoses: Dose[] = [];
     morning.forEach((med, index) => {
       const stage = med.taper.find((item) => day >= item.from && day <= item.to);
-      const doseText =
-        med.id === 'unnamed-tablets'
-          ? day <= 7
-            ? '3 tablets'
-            : '2 tablets'
-          : med.doseMorning;
+      const doseText = stage?.doseMorning || med.doseMorning;
       oralDoses.push({
         id: `${date}-${med.id}-morning`,
         medicationId: med.id,
@@ -411,12 +412,7 @@ function useTracker() {
     });
     evening.forEach((med, index) => {
       const stage = med.taper.find((item) => day >= item.from && day <= item.to);
-      const doseText =
-        med.id === 'unnamed-tablets'
-          ? day <= 7
-            ? '3 tablets'
-            : '2 tablets'
-          : med.doseEvening;
+      const doseText = stage?.doseEvening || med.doseEvening;
       oralDoses.push({
         id: `${date}-${med.id}-evening`,
         medicationId: med.id,
@@ -762,10 +758,10 @@ function TodayPage({ tracker }: { tracker: ReturnType<typeof useTracker> }) {
   const lastEye = [...eye].filter((dose) => state.records[dose.id]).sort((a, b) => new Date(state.records[b.id].takenAt).getTime() - new Date(state.records[a.id].takenAt).getTime())[0];
   const blockedUntil = lastEye ? new Date(state.records[lastEye.id].takenAt).getTime() + state.gapMinutes * 60000 : undefined;
   const next = doses.find((dose) => !state.records[dose.id]);
-  const blockedForNext = next?.section === 'eye' && lastEye && lastEye.medicationId !== next.medicationId && blockedUntil && blockedUntil > now ? blockedUntil : undefined;
-  const gapEndedForNext = next?.section === 'eye' && lastEye && lastEye.medicationId !== next.medicationId && blockedUntil && blockedUntil <= now ? blockedUntil : undefined;
+  const blockedForNext = state.confirmGap && next?.section === 'eye' && lastEye && lastEye.medicationId !== next.medicationId && blockedUntil && blockedUntil > now ? blockedUntil : undefined;
+  const gapEndedForNext = state.confirmGap && next?.section === 'eye' && lastEye && lastEye.medicationId !== next.medicationId && blockedUntil && blockedUntil <= now ? blockedUntil : undefined;
   const overdue = doses.filter((dose) => !state.records[dose.id] && timeOnDate(today, dose.time) < now);
-  const isLocked = (dose: Dose) => dose.section === 'eye' && Boolean(lastEye && lastEye.medicationId !== dose.medicationId && blockedUntil && blockedUntil > now);
+  const isLocked = (dose: Dose) => state.confirmGap && dose.section === 'eye' && Boolean(lastEye && lastEye.medicationId !== dose.medicationId && blockedUntil && blockedUntil > now);
   const take = (dose: Dose) => {
     takeDose(dose);
     setNotice(dose.section === 'eye' ? `${dose.medication.name} recorded. The next eye drop is scheduled with the ${state.gapMinutes}-minute gap guidance.` : `${dose.medication.name} recorded.`);
@@ -840,7 +836,7 @@ function CalendarPage({ tracker }: { tracker: ReturnType<typeof useTracker> }) {
 function PlanPage({ tracker }: { tracker: ReturnType<typeof useTracker> }) {
   const { state } = tracker;
   const current = dayNumber(state.surgeryDate);
-  return <Shell><div className="mx-auto max-w-[1120px] px-5 py-8 md:px-8 md:py-12"><PageIntro eyebrow="Your care plan" title="See each treatment transition." /><div className="mb-7 rounded-2xl border border-[hsl(var(--primary))]/25 bg-[hsl(var(--primary))]/[.07] p-5"><div className="flex gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--primary))] text-white"><Eye size={18} /></div><div><p className="m-0 text-[10px] font-extrabold uppercase tracking-[.15em] text-[hsl(var(--primary))]">You are here</p><h2 className="m-0 mt-1 text-xl font-extrabold tracking-[-.04em]">Recovery day {Math.min(current, 30)}</h2><p className="m-0 mt-1 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">Morning medicines come first, eye drops run through the day, and evening medicines close the plan.</p></div></div></div><div className="space-y-4">{state.medications.map((medication) => { const active = medication.duration === null || current <= medication.duration; const phase = medication.taper.find((stage) => current >= stage.from && current <= stage.to); const nextStage = medication.taper.find((stage) => stage.from > current); return <section key={medication.id} className="overflow-hidden rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-[var(--shadow-sm)]" data-testid={`card-plan-${medication.id}`}><div className="flex items-center gap-4 p-5"><span className="grid size-11 shrink-0 place-items-center rounded-xl text-sm font-extrabold" style={{ backgroundColor: `${medication.color}1c`, color: medication.color }}>{medication.kind === 'oral' ? <Utensils size={18} /> : <Eye size={18} />}</span><div className="min-w-0 flex-1"><h2 className="m-0 text-base font-extrabold tracking-[-.03em]">{medication.name}</h2><p className="m-0 mt-1 text-xs text-[hsl(var(--muted-foreground))]">{medication.label} · {medication.kind === 'oral' ? `${medication.morning ? 'morning' : ''}${medication.morning && medication.evening ? ' and ' : ''}${medication.evening ? 'night' : ''}` : 'eye drops throughout waking hours'}</p></div><span className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${!active || !phase ? 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]' : 'bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]'}`}>{!active || !phase ? 'Completed' : `${phase.times} doses / day`}</span></div><div className="border-t border-[hsl(var(--border))] bg-[hsl(var(--background))]/60 px-5 py-4"><div className="relative pl-6"><span className="absolute left-0 top-1.5 size-2.5 rounded-full" style={{ backgroundColor: medication.color }} /><p className="m-0 text-xs font-bold">{!active || !phase ? `Completed after day ${medication.duration || phase?.to || 'duration set by you'}` : `Days ${phase.from}–${phase.to} · ${phase.times} scheduled dose${phase.times === 1 ? '' : 's'} each day`}</p>{medication.kind === 'oral' && <p className="m-0 mt-1 text-xs text-[hsl(var(--muted-foreground))]">{medication.morning ? `Morning: ${medication.id === 'unnamed-tablets' ? current <= 7 ? '3 tablets' : '2 tablets' : medication.doseMorning}` : 'No morning dose'}{medication.evening ? ` · Night: ${medication.id === 'unnamed-tablets' ? current <= 7 ? '3 tablets' : '2 tablets' : medication.doseEvening}` : ''}</p>}{nextStage && <p className="m-0 mt-1 text-xs text-[hsl(var(--muted-foreground))]">Changes to {nextStage.times} doses per day on day {nextStage.from}, in {Math.max(0, nextStage.from - current)} days.</p>}{!medication.instructions && <p className="m-0 mt-2 text-xs italic text-[hsl(var(--muted-foreground))]">{DEFAULT_INSTRUCTION}</p>}</div></div></section>; })}</div></div></Shell>;
+  return <Shell><div className="mx-auto max-w-[1120px] px-5 py-8 md:px-8 md:py-12"><PageIntro eyebrow="Your care plan" title="See each treatment transition." /><div className="mb-7 rounded-2xl border border-[hsl(var(--primary))]/25 bg-[hsl(var(--primary))]/[.07] p-5"><div className="flex gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--primary))] text-white"><Eye size={18} /></div><div><p className="m-0 text-[10px] font-extrabold uppercase tracking-[.15em] text-[hsl(var(--primary))]">You are here</p><h2 className="m-0 mt-1 text-xl font-extrabold tracking-[-.04em]">Recovery day {Math.min(current, 30)}</h2><p className="m-0 mt-1 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">Morning medicines come first, eye drops run through the day, and evening medicines close the plan.</p></div></div></div><div className="space-y-4">{state.medications.map((medication) => { const active = medication.duration === null || current <= medication.duration; const phase = medication.taper.find((stage) => current >= stage.from && current <= stage.to); const nextStage = medication.taper.find((stage) => stage.from > current); return <section key={medication.id} className="overflow-hidden rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-[var(--shadow-sm)]" data-testid={`card-plan-${medication.id}`}><div className="flex items-center gap-4 p-5"><span className="grid size-11 shrink-0 place-items-center rounded-xl text-sm font-extrabold" style={{ backgroundColor: `${medication.color}1c`, color: medication.color }}>{medication.kind === 'oral' ? <Utensils size={18} /> : <Eye size={18} />}</span><div className="min-w-0 flex-1"><h2 className="m-0 text-base font-extrabold tracking-[-.03em]">{medication.name}</h2><p className="m-0 mt-1 text-xs text-[hsl(var(--muted-foreground))]">{medication.label} · {medication.kind === 'oral' ? `${medication.morning ? 'morning' : ''}${medication.morning && medication.evening ? ' and ' : ''}${medication.evening ? 'night' : ''}` : 'eye drops throughout waking hours'}</p></div><span className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${!active || !phase ? 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]' : 'bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]'}`}>{!active || !phase ? 'Completed' : `${phase.times} doses / day`}</span></div><div className="border-t border-[hsl(var(--border))] bg-[hsl(var(--background))]/60 px-5 py-4"><div className="relative pl-6"><span className="absolute left-0 top-1.5 size-2.5 rounded-full" style={{ backgroundColor: medication.color }} /><p className="m-0 text-xs font-bold">{!active || !phase ? `Completed after day ${medication.duration || phase?.to || 'duration set by you'}` : `Days ${phase.from}–${phase.to} · ${phase.times} scheduled dose${phase.times === 1 ? '' : 's'} each day`}</p>{medication.kind === 'oral' && <p className="m-0 mt-1 text-xs text-[hsl(var(--muted-foreground))]">{medication.morning ? `Morning: ${phase?.doseMorning || medication.doseMorning}` : 'No morning dose'}{medication.evening ? ` · Night: ${phase?.doseEvening || medication.doseEvening}` : ''}</p>}{nextStage && <p className="m-0 mt-1 text-xs text-[hsl(var(--muted-foreground))]">Changes to {nextStage.times} doses per day on day {nextStage.from}, in {Math.max(0, nextStage.from - current)} days.</p>}{!medication.instructions && <p className="m-0 mt-2 text-xs italic text-[hsl(var(--muted-foreground))]">{DEFAULT_INSTRUCTION}</p>}</div></div></section>; })}</div></div></Shell>;
 }
 
 function SettingsCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
